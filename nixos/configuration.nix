@@ -27,6 +27,8 @@
     ./system/wine.nix
     ./system/aula-f75.nix
     ./system/obs.nix
+    ./system/secureboot.nix
+    ./system/eac.nix
 
     ./services/misc.nix
     ./services/pipewire.nix
@@ -45,6 +47,7 @@
     ./users/fish.nix
     ./users/sidharthify.nix
     ./users/veer.nix
+    ./users/tunnel.nix
   ];
 
   environment.systemPackages = import ../packages/packages.nix pkgs;

@@ -10,6 +10,7 @@
     ./eldenring.nix
     ./beamng.nix
     ./yakuza0.nix
+    ./gta4.nix
     ./firefox.nix
     ./kde.nix
     ./nvim.nix

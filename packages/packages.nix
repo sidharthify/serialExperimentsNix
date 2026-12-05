@@ -204,6 +204,7 @@ pkgs: with pkgs; [
     });
   }))
   # syd
+  tor
   rustup
   audacity
 ]

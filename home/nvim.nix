@@ -165,7 +165,10 @@ in
       markdownlint-cli2
       dockerfile-language-server
       docker-compose-language-service
-      hadolint
+      (haskell.lib.justStaticExecutables (haskellPackages.hadolint.override {
+        language-docker = haskell.lib.doJailbreak haskellPackages.language-docker;
+        spdx = haskell.lib.doJailbreak haskellPackages.spdx;
+      }))
       bash-language-server
       shellcheck
       shfmt

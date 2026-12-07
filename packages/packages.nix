@@ -176,7 +176,6 @@ pkgs: with pkgs; [
   screen
   steam-run
   tigervnc
-  rdesktop
   epy
   ffmpeg
   audacious
@@ -198,11 +197,7 @@ pkgs: with pkgs; [
   perl
   proton-vpn
   kdePackages.krecorder
-  (opencode.overrideAttrs (old: {
-    node_modules = old.node_modules.overrideAttrs (_: {
-      outputHash = "sha256-zaRjXditlZ8C741SeBv8n0ChlfYFrD/l0fKcuo2dxrI=";
-    });
-  }))
+  opencode
   # syd
   tor
   rustup

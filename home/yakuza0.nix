@@ -71,14 +71,17 @@ let
     mv work/patches $out
   '';
 
+  localModsArchive = nexusArchive "yakuza0-local-mods-1.tar" "1f9lnlh5a2vqnab4pc181j2nk14s8g99lqvrr58l7mq0bvg2p6cm";
+
   localMods = pkgs.runCommand "yakuza0-local-mods" { } ''
     mkdir $out
-    tar -xf ${nexusArchive "yakuza0-local-mods-1.tar" "1f9lnlh5a2vqnab4pc181j2nk14s8g99lqvrr58l7mq0bvg2p6cm"} -C $out
+    tar -xf ${localModsArchive} -C $out
   '';
 
   unpackNexus = { name, archive, sha256, folder }:
     pkgs.runCommand "yakuza0-${name}" {
       nativeBuildInputs = [ pkgs.unzip pkgs.unrar pkgs.p7zip ];
+      passthru.archive = nexusArchive archive sha256;
     } ''
       src=${nexusArchive archive sha256}
       mkdir work
@@ -130,6 +133,14 @@ let
     { name = "Exactions";             src = "${exactions}"; }
   ];
 
+  archiveRoots = pkgs.writeText "yakuza0-nexus-archives" (lib.concatMapStrings (a: "${a}\n") [
+    localModsArchive
+    hdProject.archive
+    styleIcons.archive
+    hdMinimap.archive
+    exactions.archive
+  ]);
+
   lodmodPatches = [
     "2_lodmod-b7-p4_drawdistance.ppf"
     "3_lodmod-b7-p4_scale-lods.ppf"
@@ -179,6 +190,8 @@ let
 
 in
 {
+  home.file.".local/share/yakuza0-nexus-archives".source = archiveRoots;
+
   home.activation.yakuza0Mods = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     Y0="${gameDir}"
 

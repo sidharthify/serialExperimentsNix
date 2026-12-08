@@ -202,4 +202,5 @@ pkgs: with pkgs; [
   tor
   rustup
   audacity
+  chiaki-ng
 ]

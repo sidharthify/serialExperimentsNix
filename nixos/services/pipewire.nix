@@ -13,6 +13,20 @@
     pulse.enable      = true;
     jack.enable       = true;
 
+    wireplumber.extraConfig."51-dualsense-quantum" = {
+      "monitor.alsa.rules" = [
+        {
+          matches = [
+            { "node.name" = "~alsa_.*hw_Controller.*"; }
+            { "node.name" = "~alsa_.*DualSense.*"; }
+          ];
+          actions.update-props = {
+            "node.force-quantum" = 1024;
+          };
+        }
+      ];
+    };
+
     extraConfig.pipewire."92-low-latency" = {
       "context.properties" = {
         "default.clock.rate"        = 48000;

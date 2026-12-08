@@ -11,6 +11,7 @@
     ./beamng.nix
     ./yakuza0.nix
     ./gta4.nix
+    ./gta6.nix
     ./firefox.nix
     ./kde.nix
     ./nvim.nix

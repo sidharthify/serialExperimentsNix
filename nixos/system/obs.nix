@@ -9,6 +9,9 @@
       droidcam-obs
       obs-vaapi
       obs-pipewire-audio-capture
+      obs-vkcapture
     ];
   };
+
+  environment.systemPackages = [ pkgs.obs-studio-plugins.obs-vkcapture ];
 }

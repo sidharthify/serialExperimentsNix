@@ -46,7 +46,7 @@ let
       umu-launcher winetricks cabextract curl jq unzip coreutils gnused gamemode procps
     ];
     text = ''
-      LARP="${larpDir}/Larp"
+      LARP="''${GTA6_LARP:-${larpDir}/Larp}"
       DATA="${home}/.local/share/larp"
       export GAMEID=umu-default
       export PROTONPATH="${protonGE}"

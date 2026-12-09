@@ -65,9 +65,14 @@ let
       }
 
       update() {
-        local api tag base tmp
+        local api rel tag kind zip url sum sumurl
         api=$(curl -fsSL 'https://api.github.com/repos/larpcity/larp/releases?per_page=30')
-        tag=$(jq -r '[.[] | select(.tag_name | test("-linux"))][0].tag_name' <<< "$api")
+        kind=UPDATE
+        if [ ! -d "$LARP" ]; then
+          kind=FULL
+        fi
+        rel=$(jq -c --arg k "linux-$kind.zip" '[.[] | select(any(.assets[]; .name | endswith($k)))][0]' <<< "$api")
+        tag=$(jq -r '.tag_name' <<< "$rel")
         if [ -z "$tag" ] || [ "$tag" = null ]; then
           echo "gta6: no linux release found" >&2
           exit 1
@@ -76,18 +81,24 @@ let
           echo "gta6: already on $tag"
           return
         fi
-        base="https://github.com/larpcity/larp/releases/download/$tag"
+        zip=$(jq -r --arg k "linux-$kind.zip" '[.assets[] | select(.name | endswith($k))][0].name' <<< "$rel")
+        url=$(jq -r --arg z "$zip" '.assets[] | select(.name == $z) | .browser_download_url' <<< "$rel")
         tmp=$(mktemp -d)
         trap 'rm -rf "$tmp"' EXIT
-        curl -fsSL "$base/sha256.txt" -o "$tmp/sha256.txt"
-        kind=UPDATE
-        if [ ! -d "$LARP" ]; then
-          kind=FULL
+        sumurl=$(jq -r '.assets[] | select(.name == "sha256.txt") | .browser_download_url' <<< "$rel")
+        if [ -n "$sumurl" ]; then
+          curl -fsSL "$sumurl" -o "$tmp/sums"
+        else
+          jq -r '.body' <<< "$rel" > "$tmp/sums"
         fi
-        zip="larp-$tag-linux-$kind.zip"
+        sum=$(grep -F "$zip" "$tmp/sums" | grep -oiE '[0-9a-f]{64}' | head -n 1 | tr 'A-F' 'a-f')
+        if [ -z "$sum" ]; then
+          echo "gta6: no checksum for $zip" >&2
+          exit 1
+        fi
         echo "gta6: fetching $zip"
-        curl -fL --retry 3 "$base/$zip" -o "$tmp/$zip"
-        (cd "$tmp" && sha256sum -c --ignore-missing sha256.txt | grep -q "$zip: OK")
+        curl -fL --retry 3 "$url" -o "$tmp/$zip"
+        echo "$sum  $tmp/$zip" | sha256sum -c --quiet
         mkdir -p "${larpDir}"
         unzip -qo "$tmp/$zip" -d "${larpDir}"
         echo "$tag" > "${larpDir}/.version"

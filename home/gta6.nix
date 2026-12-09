@@ -33,6 +33,9 @@ let
     # auto only looks once at launch, so a dualsense paired later still got key caps
     LARP_PROMPTS="playstation"
 
+    # kerosene loader sits in larp/bin as xinput1_4.dll
+    WINEDLLOVERRIDES="xinput1_4=n,b"
+
     MESA_SHADER_CACHE_DIR="${home}/.cache/larp/mesa"
     MESA_SHADER_CACHE_MAX_SIZE="32G"
   '';

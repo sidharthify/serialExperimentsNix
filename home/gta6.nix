@@ -46,7 +46,7 @@ let
       umu-launcher winetricks cabextract curl jq unzip coreutils gnused gamemode procps
     ];
     text = ''
-      LARP="''${GTA6_LARP:-${larpDir}/Larp}"
+      LARP="${larpDir}/Larp"
       DATA="${home}/.local/share/larp"
       export GAMEID=umu-default
       export PROTONPATH="${protonGE}"
@@ -74,7 +74,7 @@ let
         if [ ! -d "$LARP" ]; then
           kind=FULL
         fi
-        rel=$(jq -c --arg k "linux-$kind.zip" '[.[] | select(any(.assets[]; .name | endswith($k)))][0]' <<< "$api")
+        rel=$(jq -c --arg k "linux-$kind.zip" '[.[] | select(.prerelease | not) | select(any(.assets[]; .name | endswith($k)))][0]' <<< "$api")
         tag=$(jq -r '.tag_name' <<< "$rel")
         if [ -z "$tag" ] || [ "$tag" = null ]; then
           echo "gta6: no linux release found" >&2

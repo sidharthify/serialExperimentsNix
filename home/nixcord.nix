@@ -6,7 +6,7 @@
     discord.vencord.enable = true;
     discord.openASAR.enable = true;
     discord.settings = {
-      enableHardwareAcceleration = false;
+      enableHardwareAcceleration = true;
     };
     config = {
       useQuickCss = true;

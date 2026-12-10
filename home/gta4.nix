@@ -14,187 +14,36 @@ let
   steamRoot = "${config.home.homeDirectory}/.local/share/Steam";
   gameDir   = "${steamRoot}/steamapps/common/Grand Theft Auto IV/GTAIV";
 
-  gh = owner: repo: tag: file: name: sha256: pkgs.fetchurl {
-    url = "https://github.com/${owner}/${repo}/releases/download/${tag}/${file}";
-    inherit name sha256;
-  };
+  bundleRepo   = "sidharthify/nix-mod-bundles";
+  bundleTag    = "2026-12-10";
+  rasterSha256 = "01fe35e1a31e720687212f140c85bdd62ec10e11a93b1ae559870d31c01432f6";
+  rtxSha256    = "faf4e2c0d227c13e893ec1f1cece398a9156bbc7af3311eeec5b167bf82e3e6e";
 
-  fusionFixZip = gh "ThirteenAG" "GTAIV.EFLC.FusionFix" "v5.1.2" "GTAIV.EFLC.FusionFix.zip"
-    "gtaiv-fusionfix-5.1.2.zip" "0l14pch0im9k0q4rzfg3w0mp8z5d0y23gi40vzr9vw6jl9kl13qk";
-
-  variousFixesParts = [
-    (gh "valentyn-l" "GTAIV.EFLC.Various.Fixes" "verified_2.4" "Installation.through.Fusion.Overloader.part1.rar"
-      "gtaiv-various-fixes-2.4.part1.rar" "1wgfc6cbbd61fp8djnzj7rr1i1ih0yhgf8df2qdzdgnijskhgri4")
-    (gh "valentyn-l" "GTAIV.EFLC.Various.Fixes" "verified_2.4" "Installation.through.Fusion.Overloader.part2.rar"
-      "gtaiv-various-fixes-2.4.part2.rar" "02b541aavgksz1lpsrz1p8pc1lzhhx8vn2wkqlgncila95kcfa4m")
-    (gh "valentyn-l" "GTAIV.EFLC.Various.Fixes" "verified_2.4" "Installation.through.Fusion.Overloader.part3.rar"
-      "gtaiv-various-fixes-2.4.part3.rar" "0kr4c8rxj242vxvd82crw4bzqq7fgp2g30vda2kdfj3y3rrq6rwh")
-  ];
-
-  consoleVisual = part: sha256: gh "Tomasak" "Console-Visuals" "latest" "Console.${part}.zip"
-    "gtaiv-console-${part}-2026-05-03.zip" sha256;
-
-  consoleAnims        = consoleVisual "Anims"           "1pvkr7dzshy6kdpqps9nj63qlz220pmxig0gamh7ds1zchfdzq4q";
-  consoleFences       = consoleVisual "Fences"          "0zxk2k7584md36xank49nwcwx0q92b3cp3hydrd0hxbkk241q710";
-  consoleLoading      = consoleVisual "Loading.Screens" "1vhfw26pfsg7k46yzmrh2rga2p25bmri3hygcbyxmncvqzphsf50";
-  consolePeds         = consoleVisual "Peds"            "08cw8a8lmfwd9l0p2a6h89sd8rl9nxx8i8jf8bzmcl8bmccyyvd1";
-  consoleVegetation   = consoleVisual "Vegetation"      "0p8775yf4ga1j8fqkrm9wic9wxrlvnhn9jn85s2612zr16x5jpib";
-
-  radioRar = gh "Tomasak" "GTA-Downgraders" "iv-latest" "Radio.Restoration.Mod.23-05-2025.rar"
-    "gtaiv-radio-restoration-2025-05-23.rar" "0yw8mawmdz2wzv8ny4rgffpd8n6v9m09zvn73mrw3i9si82yxa4k";
-
-  # opALL keeps the post-2018 replacement songs next to the restored ones,
-  # opVANILLA is the original 2008 tracklist only
-  radioOption = "opALL";
-
-  rtxVersion = "1.8.0";
-  rtxCompZip = gh "xoxor4d" "gta4-rtx" "v${rtxVersion}" "GTAIV-Remix-CompatibilityMod-${rtxVersion}.zip"
-    "GTAIV-Remix-CompatibilityMod-${rtxVersion}.zip" "16aaxf7k8dd1c8cdisvah8r4lc603wrhj0hnhd9b7iig6hxlh7c7";
-  rtxRuntimeZip = gh "xoxor4d" "gta4-rtx" "v${rtxVersion}" "GTAIV-Remix-RemixRuntime-${rtxVersion}.zip"
-    "GTAIV-Remix-RemixRuntime-${rtxVersion}.zip" "1sq2hkvi6zjlcff74zdkn4mg0qj9mbm6d235qwhp3zhdq9znrd3x";
-
-  rtxBaseMod = pkgs.fetchzip {
-    url    = "https://github.com/xoxor4d/gta4-rtx-base-mod/archive/c8bad49d384a4f38d48276685cf7f02d2cf34bb4.tar.gz";
-    name   = "gta4-rtx-base-mod-c8bad49";
-    hash   = "sha256-+wxxRnHSSUSUI1Up8Ufk59imB/k6nbltSmStLoHboqU=";
-  };
-
-  unpack = name: script: pkgs.runCommand "gta4-${name}" {
-    nativeBuildInputs = [ pkgs.unzip pkgs.unrar ];
-  } ''
-    mkdir -p $out
-    ${script}
-  '';
-
-  fusionFix = unpack "fusionfix-5.1.2" ''
-    unzip -q ${fusionFixZip} -d $out
-  '';
-
-  variousFixes = unpack "various-fixes-2.4" ''
-    mkdir work
-    ${lib.concatImapStrings (i: p: "ln -s ${p} work/vf.part${toString i}.rar\n") variousFixesParts}
-    unrar x -inul work/vf.part1.rar work/
-    mv "work/Installation through Fusion Overloader/update" $out/update
-  '';
-
-  consoleVisuals = parts: unpack "console-visuals" (lib.concatMapStrings (p: ''
-    unzip -qo ${p} -d $out
-  '') parts);
-
-  radio = unpack "radio-restoration-${radioOption}" ''
-    unrar x -inul ${radioRar} work/
-    unzip -qo "work/Resources/Radio Restorer/data1.dat" -d $out
-    unzip -qo "work/Resources/Radio Restorer/${radioOption}.dat" -d $out
-  '';
-
-  rtxComp = unpack "rtx-compmod-${rtxVersion}" ''
-    unzip -q ${rtxCompZip} -d work
-    cp -r work/GTAIV-Remix-CompatibilityMod/. $out/
-    rm -f $out/*.bat $out/*.pdb
-    sed -i 's/^rtx\.upscalerType = 1\r\?$/rtx.upscalerType = 5\r/' $out/rtx.conf
-    grep -q '^rtx.upscalerType = 5' $out/rtx.conf
-    printf '\r\nrtx.graphicsPreset = 2\r\nrtx.fsr.preset = 1\r\nrtx.integrateIndirectMode = 3\r\n' >> $out/rtx.conf
-  '';
-
-  rtxFork = unpack "rtx-fusionfix-fork-${rtxVersion}" ''
-    unzip -q ${rtxCompZip} '_installer_options/*' -d work
-    cp -r work/_installer_options/FusionFix_RTXRemixFork/. $out/
-  '';
-
-  rtxFusionCfg = pkgs.runCommand "gta4-rtx-fusionfix.cfg" {
-    nativeBuildInputs = [ pkgs.unzip ];
-  } ''
-    unzip -p ${rtxCompZip} '_installer_options/mode_fullscreen/plugins/GTAIV.EFLC.FusionFix.cfg' > $out
-  '';
-
-  rtxRuntime = unpack "rtx-runtime-${rtxVersion}" ''
-    unzip -q ${rtxRuntimeZip} -d $out
-    rm -f $out/*.pdb $out/.trex/*.pdb
-    mv $out/.trex/rtxio_win10.dll $out/.trex/rtxio.dll
-  '';
-
-  rtxBase = pkgs.runCommand "gta4-rtx-base-mod" { } ''
-    mkdir -p $out/rtx-remix
-    ln -s ${rtxBaseMod}/mods $out/rtx-remix/mods
-  '';
-
-  rasterExtras = pkgs.runCommand "gta4-raster-extras" { } ''
-    mkdir $out
-    printf '%s\n' '-norestrictions' '-nomemrestrict' > $out/commandline.txt
-    printf '%s\n' 'd3d9.maxFrameLatency = 1' 'd3d9.numBackBuffers = 3' > $out/dxvk.conf
-  '';
-
-  mergeLayers = pkgs.writeText "gta4-merge-layers.py" ''
-    import os
-    import sys
-
-    out, layers = sys.argv[1], sys.argv[2:]
-    dirs = {"": ""}
-    files = {}
-
-    for layer in layers:
-        for root, _, names in os.walk(layer, followlinks=True):
-            rel = os.path.relpath(root, layer)
-            parts = [] if rel == "." else rel.split(os.sep)
-            canon = ""
-            for part in parts:
-                key = (canon + "/" + part).lower().lstrip("/")
-                if key not in dirs:
-                    dirs[key] = (canon + "/" + part).lstrip("/")
-                canon = dirs[key]
-            for name in names:
-                if name == ".gitkeep":
-                    continue
-                key = (canon + "/" + name).lower().lstrip("/")
-                target = files.get(key, (None, (canon + "/" + name).lstrip("/")))[1]
-                files[key] = (os.path.realpath(os.path.join(root, name)), target)
-
-    for src, target in files.values():
-        dest = os.path.join(out, target)
-        os.makedirs(os.path.dirname(dest), exist_ok=True)
-        os.symlink(src, dest)
-
-    with open(os.path.join(out, ".gta4-files"), "w") as handle:
-        handle.write("".join(sorted(t + "\n" for _, t in files.values())))
-  '';
-
-  tree = name: layers: pkgs.runCommand "gta4-tree-${name}" { } ''
-    mkdir $out
-    ${pkgs.python3}/bin/python3 ${mergeLayers} $out ${lib.concatStringsSep " " layers}
-    LC_ALL=C sort -o $out/.gta4-files $out/.gta4-files
-  '';
-
-  rasterTree = tree "raster" [
-    (consoleVisuals [ consoleAnims consoleFences consoleLoading consolePeds consoleVegetation ])
-    fusionFix
-    variousFixes
-    radio
-    rasterExtras
-  ];
-
-  rtxTree = tree "rtx" [
-    (consoleVisuals [ consoleAnims consoleFences consoleLoading consolePeds ])
-    rtxComp
-    rtxRuntime
-    rtxFork
-    rtxBase
-    variousFixes
-    radio
-  ];
+  fetchModBundle = import ./mod-bundle.nix { inherit pkgs; };
 
   gta4Mods = pkgs.writeShellApplication {
     name = "gta4-mods";
-    runtimeInputs = with pkgs; [ coreutils findutils gnused rsync protontricks ];
+    runtimeInputs = with pkgs; [ coreutils findutils gnused rsync protontricks fetchModBundle ];
     text = ''
       GAME="${gameDir}"
       STATE="$GAME/.nix-gta4"
       PREFIX="${steamRoot}/steamapps/compatdata/${appId}/pfx"
       CFG="$GAME/plugins/GTAIV.EFLC.FusionFix.cfg"
+      WORK="$HOME/.cache/mod-bundles/gta4"
+      RTX_CFG="$WORK/rtx-fusionfix.cfg"
 
-      tree_for() {
+      bundle_asset() {
         case "$1" in
-          raster) echo "${rasterTree}" ;;
-          rtx)    echo "${rtxTree}" ;;
+          raster) echo gta4-raster.zip ;;
+          rtx)    echo gta4-rtx.zip ;;
+          *)      echo "unknown mode $1, use raster or rtx" >&2; exit 1 ;;
+        esac
+      }
+
+      bundle_sha() {
+        case "$1" in
+          raster) echo "${rasterSha256}" ;;
+          rtx)    echo "${rtxSha256}" ;;
           *)      echo "unknown mode $1, use raster or rtx" >&2; exit 1 ;;
         esac
       }
@@ -216,7 +65,7 @@ let
         local from="$1" to="$2"
         if [ "$from" = "$to" ] || [ ! -f "$STATE/mode" ]; then
           if [ "$to" = rtx ] && [ ! -f "$CFG" ]; then
-            install -Dm644 ${rtxFusionCfg} "$CFG"
+            install -Dm644 "$RTX_CFG" "$CFG"
           fi
           return
         fi
@@ -227,17 +76,23 @@ let
         if [ -f "$STATE/fusionfix-$to.cfg" ]; then
           cp "$STATE/fusionfix-$to.cfg" "$CFG"
         elif [ "$to" = rtx ]; then
-          install -Dm644 ${rtxFusionCfg} "$CFG"
+          install -Dm644 "$RTX_CFG" "$CFG"
         fi
       }
 
       apply() {
-        local mode="$1" tree
-        tree=$(tree_for "$mode")
+        local mode="$1" sha asset tree="$WORK/tree"
+        sha=$(bundle_sha "$mode")
+        asset=$(bundle_asset "$mode")
 
-        if [ "$(cat "$STATE/tree" 2>/dev/null)" = "$tree" ]; then
+        if [ "$(cat "$STATE/tree" 2>/dev/null)" = "$sha" ]; then
           echo "gta4: $mode mods already in place"
           return
+        fi
+
+        if ! fetch-mod-bundle "gta4-$mode" "${bundleRepo}" "${bundleTag}" "$asset" "$sha" "$WORK"; then
+          echo "gta4: couldn't get the $mode bundle, nothing changed"
+          return 1
         fi
 
         swap_cfg "$(current_mode)" "$mode"
@@ -263,8 +118,9 @@ let
         done
 
         cp "$tree/.gta4-files" "$STATE/files"
-        echo "$tree" > "$STATE/tree"
+        echo "$sha" > "$STATE/tree"
         echo "$mode" > "$STATE/mode"
+        rm -rf "$WORK"
         echo "gta4: switched to $mode"
       }
 
@@ -403,22 +259,30 @@ in
   home.packages = [ gta4Mods ];
 
   home.activation.gta4Mods = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    $DRY_RUN_CMD ${gta4Mods}/bin/gta4-mods sync
+    if [ ! -f "${gameDir}/GTAIV.exe" ]; then
+      echo "gta4: not installed at ${gameDir}, skipping"
+    elif [ -n "$DRY_RUN_CMD" ]; then
+      echo "gta4: would sync mods"
+    else
+      ${gta4Mods}/bin/gta4-mods sync || echo "gta4: mod sync failed, run gta4-mods sync to retry"
+    fi
   '';
 
   home.activation.gta4Steam = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if ${pkgs.procps}/bin/pgrep -x steam > /dev/null 2>&1; then
-      echo "[gta4] steam is running and will overwrite its config on exit, close it and rebuild again"
+    if [ -f "${gameDir}/GTAIV.exe" ]; then
+      if ${pkgs.procps}/bin/pgrep -x steam > /dev/null 2>&1; then
+        echo "[gta4] steam is running and will overwrite its config on exit, close it and rebuild again"
+      fi
+
+      $DRY_RUN_CMD ${pythonWithVdf}/bin/python3 ${steamConfig} compat \
+        "${steamRoot}/config/config.vdf" "${appId}" "${protonGE}"
+
+      for uid in ${lib.concatStringsSep " " steamUserIds}; do
+        vdf_file="${steamRoot}/userdata/$uid/config/localconfig.vdf"
+        [ -f "$vdf_file" ] || continue
+        $DRY_RUN_CMD ${pythonWithVdf}/bin/python3 ${steamConfig} launch \
+          "$vdf_file" "${appId}" ${lib.escapeShellArg launchOptions}
+      done
     fi
-
-    $DRY_RUN_CMD ${pythonWithVdf}/bin/python3 ${steamConfig} compat \
-      "${steamRoot}/config/config.vdf" "${appId}" "${protonGE}"
-
-    for uid in ${lib.concatStringsSep " " steamUserIds}; do
-      vdf_file="${steamRoot}/userdata/$uid/config/localconfig.vdf"
-      [ -f "$vdf_file" ] || continue
-      $DRY_RUN_CMD ${pythonWithVdf}/bin/python3 ${steamConfig} launch \
-        "$vdf_file" "${appId}" ${lib.escapeShellArg launchOptions}
-    done
   '';
 }

@@ -199,6 +199,7 @@ pkgs: with pkgs; [
   kdePackages.krecorder
   opencode
   # syd
+  rpcs3
   tor
   rustup
   audacity

@@ -199,6 +199,7 @@ pkgs: with pkgs; [
   kdePackages.krecorder
   opencode
   # syd
+  godot_4
   rpcs3
   tor
   rustup

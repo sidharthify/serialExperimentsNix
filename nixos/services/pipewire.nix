@@ -11,7 +11,6 @@
     alsa.enable       = true;
     alsa.support32Bit = true;
     pulse.enable      = true;
-    jack.enable       = true;
 
     wireplumber.extraConfig."51-dualsense-quantum" = {
       "monitor.alsa.rules" = [
@@ -30,9 +29,10 @@
     extraConfig.pipewire."92-low-latency" = {
       "context.properties" = {
         "default.clock.rate"        = 48000;
-        "default.clock.quantum"     = 256;
+        "default.clock.quantum"     = 1024;
         "default.clock.min-quantum" = 64;
         "default.clock.max-quantum" = 1024;
+        "context.num-data-loops"    = 2;
       };
     };
 
@@ -57,13 +57,15 @@
             "audio.rate"     = 48000;
             "audio.position" = [ "MONO" ];
             "capture.props" = {
-              "node.name"     = "capture.clean_mic";
-              "node.passive"  = true;
+              "node.name"      = "capture.clean_mic";
+              "node.passive"   = true;
+              "node.loop.name" = "data-loop.1";
               "target.object" = "alsa_input.usb-Generalplus_Usb_Audio_Device-00.mono-fallback";
             };
             "playback.props" = {
-              "node.name"   = "clean_mic";
-              "media.class" = "Audio/Source";
+              "node.name"      = "clean_mic";
+              "media.class"    = "Audio/Source";
+              "node.loop.name" = "data-loop.1";
             };
           };
         }

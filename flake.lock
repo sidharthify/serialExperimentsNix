@@ -93,11 +93,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797575625,
-        "narHash": "sha256-WVUOZYFoOXjTFCeLXrwSToC4iw9XgpSvwbtts/95P28=",
+        "lastModified": 1797586653,
+        "narHash": "sha256-0Z7NTxQIfAK9hjSQ0ZJO/5KLAVqO9O7WR7ALulbO1SI=",
         "owner": "sidharthify",
         "repo": "DiscordPhoenixPatcher",
-        "rev": "c065bc0b2d5291b9e5cff7b680938d164ce074ac",
+        "rev": "38dfe5dd9da1125364c44ad44603aaf79e3199b8",
         "type": "github"
       },
       "original": {

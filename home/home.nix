@@ -16,6 +16,7 @@
     ./kde.nix
     ./nvim.nix
     ./glyphtune.nix
+    ./discord-phoenix.nix
   ];
 
 }

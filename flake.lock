@@ -86,6 +86,26 @@
         "type": "github"
       }
     },
+    "discord-phoenix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797575625,
+        "narHash": "sha256-WVUOZYFoOXjTFCeLXrwSToC4iw9XgpSvwbtts/95P28=",
+        "owner": "sidharthify",
+        "repo": "DiscordPhoenixPatcher",
+        "rev": "c065bc0b2d5291b9e5cff7b680938d164ce074ac",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sidharthify",
+        "repo": "DiscordPhoenixPatcher",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -537,6 +557,7 @@
       "inputs": {
         "bng-fsr4": "bng-fsr4",
         "catppuccin": "catppuccin",
+        "discord-phoenix": "discord-phoenix",
         "glyphtune": "glyphtune",
         "home-manager": "home-manager",
         "lazyvim-nix": "lazyvim-nix",

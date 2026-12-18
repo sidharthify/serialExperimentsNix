@@ -32,6 +32,11 @@
       url = "github:sidharthify/glyphtune";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    discord-phoenix = {
+      url = "github:sidharthify/DiscordPhoenixPatcher";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {

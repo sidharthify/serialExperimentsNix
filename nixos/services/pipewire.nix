@@ -30,7 +30,7 @@
       "context.properties" = {
         "default.clock.rate"        = 48000;
         "default.clock.quantum"     = 1024;
-        "default.clock.min-quantum" = 64;
+        "default.clock.min-quantum" = 1024;
         "default.clock.max-quantum" = 1024;
         "context.num-data-loops"    = 2;
       };

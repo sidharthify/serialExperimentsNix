@@ -28,7 +28,6 @@
     ./system/aula-f75.nix
     ./system/obs.nix
     ./system/secureboot.nix
-    ./system/eac.nix
 
     ./services/misc.nix
     ./services/pipewire.nix

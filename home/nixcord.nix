@@ -3,10 +3,10 @@
 {
   programs.nixcord = {
     enable = true;
-    discord.vencord.enable = true;
-    discord.openASAR.enable = true;
-    discord.settings = {
-      enableHardwareAcceleration = true;
+    discord.electron = {
+      enable = true;
+      clientMod = "vencord";
+      settings.enableHardwareAcceleration = true;
     };
     config = {
       useQuickCss = true;

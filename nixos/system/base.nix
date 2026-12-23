@@ -14,7 +14,7 @@
     devices            = [ "nodev" ];
     efiSupport         = true;
     useOSProber        = true;
-    configurationLimit = 10;
+    configurationLimit = 3;
   };
 
   time.hardwareClockInLocalTime = true;

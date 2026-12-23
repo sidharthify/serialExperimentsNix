@@ -4,7 +4,6 @@ set -e
 # definitions
 NIX_DIR="/etc/nixos"
 CMD_REBUILD_NIX=(sudo nixos-rebuild switch)
-GIT=(sudo git)
 
 # colors
 RED='\033[0;31m'
@@ -13,9 +12,9 @@ NC='\033[0m'
 
 # push
 push() {
-  "${GIT[@]}" add .
-  "${GIT[@]}" commit -m "serialExperimentsNix: $(date '+%Y-%m-%d %H:%M:%S')"
-  "${GIT[@]}" push origin main
+  git add .
+  git commit -m "serialExperimentsNix: $(date '+%Y-%m-%d %H:%M:%S')"
+  git push origin main
 }
 
 # enter nix dir
@@ -30,7 +29,7 @@ else
 fi
 
 # commit & push if there are changes
-if [[ -n $("${GIT[@]}" status --porcelain) ]]; then
+if [[ -n $(git status --porcelain) ]]; then
   push
   echo -e "${BLUE}Git: ${NC}Commit pushed!"
 else

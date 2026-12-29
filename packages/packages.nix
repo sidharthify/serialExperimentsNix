@@ -197,7 +197,6 @@ pkgs: with pkgs; [
   perl
   proton-vpn
   kdePackages.krecorder
-  opencode
   # syd
   godot_4
   rpcs3

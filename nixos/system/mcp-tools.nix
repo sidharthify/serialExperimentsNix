@@ -25,5 +25,20 @@ in
     mcp-language-server
     github-mcp-server
     chromium
+    rizin
+    lldb
+    llvm
+    yara
+    upx
+    capa
+    flare-floss
+    detect-it-easy
+    ropgadget
+    aflplusplus
+    semgrep
+    quark-engine
+    volatility3
+    sleuthkit
+    graphviz
   ];
 }

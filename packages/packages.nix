@@ -204,4 +204,5 @@ pkgs: with pkgs; [
   rustup
   audacity
   chiaki-ng
+  (callPackage ./ps5upload.nix { })
 ]

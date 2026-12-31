@@ -86,10 +86,10 @@ let
   ];
 
   mkEntry = p:
-    if p ? name && p ? path && !(lib.isDerivation p) then
-      p
+    if lib.isDerivation p then
+      { name = lib.getName p; path = p; }
     else
-      { name = lib.getName p; path = p; };
+      p;
 
   lazyPath = pkgs.linkFarm "lazy-plugins" (map mkEntry plugins);
 
@@ -223,5 +223,5 @@ in
     '';
   };
 
-  xdg.configFile."nvim/lua".source = ./nvim/lua;
+  xdg.configFile."nvim/lua".source = ./lua;
 }

@@ -1,4 +1,3 @@
-# home/gta4.nix
 # gta iv complete edition, fusionfix + various fixes + console visuals + radio
 # restoration in raster mode, or xoxor4d's rtx remix compat mod in rtx mode.
 # `gta4-mods raster|rtx|status|remove` switches without a rebuild.
@@ -19,7 +18,7 @@ let
   rasterSha256 = "01fe35e1a31e720687212f140c85bdd62ec10e11a93b1ae559870d31c01432f6";
   rtxSha256    = "faf4e2c0d227c13e893ec1f1cece398a9156bbc7af3311eeec5b167bf82e3e6e";
 
-  fetchModBundle = import ./mod-bundle.nix { inherit pkgs; };
+  fetchModBundle = import ./lib/mod-bundle.nix { inherit pkgs; };
 
   gta4Mods = pkgs.writeShellApplication {
     name = "gta4-mods";

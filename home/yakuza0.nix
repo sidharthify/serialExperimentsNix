@@ -1,4 +1,3 @@
-# home/yakuza0.nix
 # don't ask.
 
 { config, pkgs, lib, ... }:
@@ -13,7 +12,7 @@ let
   bundleTag    = "2026-12-10";
   bundleSha256 = "d650230a7c23e1179c925a196c3e0cadff066e75d1b25d91e862b91e3280e12d";
 
-  fetchModBundle = import ./mod-bundle.nix { inherit pkgs; };
+  fetchModBundle = import ./lib/mod-bundle.nix { inherit pkgs; };
 
   # load order
   mods = [

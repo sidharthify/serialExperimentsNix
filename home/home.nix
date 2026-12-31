@@ -1,5 +1,3 @@
-{ config, pkgs, ... }:
-
 {
   home.stateVersion = "25.11";
 
@@ -12,11 +10,11 @@
     ./yakuza0.nix
     ./gta4.nix
     ./gta6.nix
-    ./firefox.nix
+    ./firefox
     ./kde.nix
-    ./nvim.nix
+    ./nvim
     ./glyphtune.nix
     ./discord-phoenix.nix
+    ./llama
   ];
-
 }

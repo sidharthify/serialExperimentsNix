@@ -1,12 +1,11 @@
-# home/firefox.nix
-#
-# Configures Firefox declaratively with policy extensions, Dark Reader,
-# Catppuccin Mocha Mauve, hardware acceleration, smooth scrolling,
-# clean homepage, anti-tracking, and telemetry disabling.
-
-{ config, pkgs, lib, ... }:
+{ lib, ... }:
 
 let
+  addon = slug: {
+    installation_mode = "force_installed";
+    install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+  };
+
   firefoxPolicies = {
     DisableTelemetry = true;
     DisableFirefoxStudies = true;
@@ -20,85 +19,24 @@ let
       EmailTracking = true;
     };
 
-    ExtensionSettings = {
-      # Bring Twitter Back
-      "{1af1a448-95f4-46c6-b093-078ea1023f81}" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/bring-back-twitter/latest.xpi";
-      };
-      # ClearURLs
-      "{74145f27-f039-47ce-a470-a662b129930a}" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/clearurls/latest.xpi";
-      };
-      # Cookie-Editor
-      "{c3c10168-4186-445c-9c5b-63f12b8e2c87}" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/cookie-editor/latest.xpi";
-      };
-      # Dark Reader
-      "addon@darkreader.org" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi";
-      };
-      # LeechBlock NG
-      "leechblockng@proginosko.com" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/leechblock-ng/latest.xpi";
-      };
-      # Return YouTube Dislike
-      "{762f9885-5a13-4abd-9c77-433dcd38b8fd}" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/return-youtube-dislikes/latest.xpi";
-      };
-      # Stylus
-      "{7a7a4a92-a2a0-41d1-9fd7-1e92480d612d}" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/styl-us/latest.xpi";
-      };
-      # Tampermonkey
-      "firefox@tampermonkey.net" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/tampermonkey/latest.xpi";
-      };
-      # To Google Translate
-      "jid1-93WyvpgvxzGATw@jetpack" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/to-google-translate/latest.xpi";
-      };
-      # uBlock Origin
-      "uBlock0@raymondhill.net" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
-      };
-      # User-Agent Switcher
-      "{a6c4a591-f1b2-4f03-b3ff-767e5bedf4e7}" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/user-agent-string-switcher/latest.xpi";
-      };
-      # Wayback Machine
-      "wayback_machine@mozilla.org" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/wayback-machine/latest.xpi";
-      };
-      # YCS - YouTube Comment Search
-      "ycs-cont-public@pymaster.tw" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/ycs-youtube-comment-search/latest.xpi";
-      };
-      # SponsorBlock
-      "sponsorBlocker@ajay.app" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/sponsorblock/latest.xpi";
-      };
-      # Catppuccin Mocha Mauve theme
-      "{8446b178-1883-4796-82d8-3e692fb64346}" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/catppuccin-mocha-mauve-git/latest.xpi";
-      };
+    ExtensionSettings = lib.mapAttrs (_: addon) {
+      "{1af1a448-95f4-46c6-b093-078ea1023f81}" = "bring-back-twitter";
+      "{74145f27-f039-47ce-a470-a662b129930a}" = "clearurls";
+      "{c3c10168-4186-445c-9c5b-63f12b8e2c87}" = "cookie-editor";
+      "addon@darkreader.org" = "darkreader";
+      "leechblockng@proginosko.com" = "leechblock-ng";
+      "{762f9885-5a13-4abd-9c77-433dcd38b8fd}" = "return-youtube-dislikes";
+      "{7a7a4a92-a2a0-41d1-9fd7-1e92480d612d}" = "styl-us";
+      "firefox@tampermonkey.net" = "tampermonkey";
+      "jid1-93WyvpgvxzGATw@jetpack" = "to-google-translate";
+      "uBlock0@raymondhill.net" = "ublock-origin";
+      "{a6c4a591-f1b2-4f03-b3ff-767e5bedf4e7}" = "user-agent-string-switcher";
+      "wayback_machine@mozilla.org" = "wayback-machine";
+      "ycs-cont-public@pymaster.tw" = "ycs-youtube-comment-search";
+      "sponsorBlocker@ajay.app" = "sponsorblock";
+      "{8446b178-1883-4796-82d8-3e692fb64346}" = "catppuccin-mocha-mauve-git";
     };
 
-    # Dark Reader managed storage config
     "3rdparty" = {
       Extensions = {
         "addon@darkreader.org" = {
@@ -133,8 +71,8 @@ in
 
       extensions.force = true;
 
-      userChrome = builtins.readFile ./firefox-userChrome.css;
-      userContent = builtins.readFile ./firefox-userContent.css;
+      userChrome = builtins.readFile ./userChrome.css;
+      userContent = builtins.readFile ./userContent.css;
 
       settings = {
         "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
@@ -147,7 +85,6 @@ in
         "media.rdd-ffmpeg.enabled" = true;
         "widget.dmabuf.force-enabled" = true;
 
-        # smooth scrolling
         "general.smoothScroll" = true;
         "general.smoothScroll.lines.durationMaxMS" = 125;
         "general.smoothScroll.lines.durationMinMS" = 125;
@@ -204,7 +141,6 @@ in
         "network.dns.disablePrefetch" = true;
         "network.http.speculative-parallel-limit" = 0;
 
-        # telemetry and crash reporting
         "toolkit.telemetry.enabled" = false;
         "toolkit.telemetry.unified" = false;
         "toolkit.telemetry.archive.enabled" = false;

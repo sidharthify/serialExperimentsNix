@@ -16,5 +16,6 @@
     ./glyphtune.nix
     ./discord-phoenix.nix
     ./llama
+    ./opencode.nix
   ];
 }

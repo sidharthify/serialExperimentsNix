@@ -6,6 +6,9 @@
     description = "sidharthify";
     shell = pkgs.fish;
 
+    # starts the user services at boot, without waiting for a login
+    linger = true;
+
     extraGroups = [
       "networkmanager"
       "wheel"
